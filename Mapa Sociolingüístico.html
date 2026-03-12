@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Sociolingüístico de Villavicencio - Español Llanero</title>
+    <!-- Tailwind CSS para el diseño -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS para el mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { height: 550px; width: 100%; border-radius: 12px; z-index: 1; }
+        .custom-popup .leaflet-popup-content-wrapper {
+            background: #ffffff;
+            color: #1f2937;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .marker-label {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 2px 5px;
+            font-weight: bold;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans">
+
+    <div class="container mx-auto p-4 md:p-6">
+        <!-- Encabezado -->
+        <header class="mb-6 text-center">
+            <h1 class="text-3xl font-extrabold text-slate-800 mb-2">Villavicencio: Mapa Sociolingüístico</h1>
+            <p class="text-slate-600 text-xl font-medium">Español llanero</p>
+            <p class="text-slate-500 italic mt-1 text-sm">Voseo regional, uso del "Usted", influencia paisa en zonas de élite y sociolectos urbanos.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Leyenda y Fenómenos -->
+            <div class="lg:col-span-1 space-y-4">
+                <div class="bg-white p-4 rounded-xl shadow-sm border-t-4 border-slate-500">
+                    <h2 class="font-bold text-lg mb-3 border-b pb-1">Leyenda de Zonas</h2>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-center"><span class="w-4 h-4 bg-orange-500 rounded-full mr-2 border border-black/10"></span> Comercial</li>
+                        <li class="flex items-center"><span class="w-4 h-4 bg-blue-500 rounded-full mr-2 border border-black/10"></span> Estándar / Residencial</li>
+                        <li class="flex items-center"><span class="w-4 h-4 bg-emerald-600 rounded-full mr-2 border border-black/10"></span> Élite / Influencia Paisa</li>
+                        <li class="flex items-center"><span class="w-4 h-4 bg-red-600 rounded-full mr-2 border border-black/10"></span> Alto Riesgo / Urbano</li>
+                        <li class="flex items-center"><span class="w-4 h-4 bg-purple-600 rounded-full mr-2 border border-black/10"></span> Periferia / Habla Marcada</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-600">
+                    <h2 class="font-bold text-blue-900 mb-2 border-b pb-1">Rasgos del Habla</h2>
+                    <div class="text-[11px] space-y-2">
+                        <p><strong>El "Usted":</strong> Base de respeto y trato diario predominante en todos los sectores sociales.</p>
+                        <p><strong>Voseo:</strong> <em>"Mirá", "Vení", "Tenés"</em> (Fenómeno de convergencia regional).</p>
+                        <p><strong>Refinado/Paisa:</strong> Entonación más pausada en sectores pudientes (Caudal/Buque).</p>
+                        <p><strong>Fonética:</strong> Aspiración de la 's' (<em>Lah jocho</em>) y elisión de la 'd' (<em>Cansao</em>).</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-red-600">
+                    <h2 class="font-bold text-red-900 mb-2 border-b pb-1">Vocativos Reales</h2>
+                    <div class="flex flex-wrap gap-1">
+                        <span class="text-[10px] bg-slate-200 px-2 py-0.5 rounded border border-slate-300">Socio</span>
+                        <span class="text-[10px] bg-slate-200 px-2 py-0.5 rounded border border-slate-300">Pirobo</span>
+                        <span class="text-[10px] bg-slate-200 px-2 py-0.5 rounded border border-slate-300">Nea</span>
+                        <span class="text-[10px] bg-slate-200 px-2 py-0.5 rounded border border-slate-300">Marica</span>
+                        <span class="text-[10px] bg-slate-200 px-2 py-0.5 rounded border border-slate-300">Vecino</span>
+                        <span class="text-[10px] bg-slate-200 px-2 py-0.5 rounded border border-slate-300">Papi</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mapa -->
+            <div class="lg:col-span-3 bg-white p-2 rounded-2xl shadow-lg border border-slate-200">
+                <div id="map"></div>
+            </div>
+        </div>
+
+        <!-- Punto 7: Glosarios -->
+        <div class="mt-6 bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+            <h3 class="font-bold text-blue-800 mb-6 border-b pb-2 text-2xl">Punto 7: Glosarios Especializados</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Glosario Albañilería -->
+                <div>
+                    <h4 class="font-bold text-slate-800 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        Jerga de Albañilería
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 text-xs">
+                        <p><strong>Chupa:</strong> Ayudante encargado de mezclas y limpieza.</p>
+                        <p><strong>Flechar:</strong> Alinear muros o vigas usando hilos.</p>
+                        <p><strong>Calar:</strong> Romper el ladrillo para pasar mangueras de luz.</p>
+                        <p><strong>Pisar:</strong> Compactar el suelo con un pisón de madera.</p>
+                        <p><strong>Burro:</strong> Soporte de madera para sostener tablones.</p>
+                        <p><strong>Remate:</strong> Acabado final de una pared o borde.</p>
+                        <p><strong>Boquillera:</strong> Regla metálica para nivelar el revoque.</p>
+                        <p><strong>Pato:</strong> Herramienta para doblar varillas de hierro.</p>
+                        <p><strong>Plomear:</strong> Verificar la verticalidad perfecta de un muro.</p>
+                        <p><strong>Nivelar:</strong> Asegurar que la superficie esté plana al piso.</p>
+                    </div>
+                </div>
+
+                <!-- Glosario Telefonía / Servicio al Cliente -->
+                <div>
+                    <h4 class="font-bold text-slate-800 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        Atención al Cliente (Telefonía)
+                    </h4>
+                    <div class="space-y-3 text-xs text-slate-700">
+                        <p><strong>Saludo Protocolario:</strong> "Muy buenas tardes, ¿en qué puedo ayudarle el día de hoy?"</p>
+                        <p><strong>Identificación:</strong> "Le hablamos de [Empresa], mi nombre es [Nombre], ¿con quién tengo el gusto de hablar?"</p>
+                        <p><strong>Validación:</strong> "¿Me podría confirmar los últimos cuatro dígitos de su cédula?"</p>
+                        <p><strong>Transferencia:</strong> "Permítame un momento en línea mientras valido la información con el área encargada."</p>
+                        <p><strong>Cierre:</strong> "¿Hay algo más en lo que pueda colaborarle? Gracias por comunicarse con nosotros."</p>
+                        <p><strong>Venta:</strong> "Le estamos llamando para ofrecerle un beneficio exclusivo por ser cliente fiel."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Mapa centrado en Villavicencio
+        var map = L.map('map').setView([4.135, -73.625], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        // Ubicaciones
+        var locations = [
+            {
+                name: "Barrio Santa Fé",
+                coords: [4.1565, -73.6295],
+                color: "#dc2626",
+                content: "<b>Santa Fé (Alto Riesgo)</b><br>Sociolecto Urbano: Socio, pirobo, gonorrea, nea.<br><i>'¿Qué dice nea?, no se me coma la liga'</i>"
+            },
+            {
+                name: "Barrio El Caudal",
+                coords: [4.1620, -73.6385],
+                color: "#059669",
+                content: "<b>El Caudal (Zona Élite)</b><br>Habla refinada con marcada influencia paisa en la entonación."
+            },
+            {
+                name: "Barrio El Buque",
+                coords: [4.1360, -73.6420],
+                color: "#059669",
+                content: "<b>El Buque (Zona Élite)</b><br>Nivel socioeconómico alto. Uso constante del 'Usted' refinado."
+            },
+            {
+                name: "San Isidro / Centro",
+                coords: [4.1509, -73.6358],
+                color: "#f97316",
+                content: "<b>San Isidro (Comercial)</b><br>Zona de plazas de mercado. Uso de voseo y términos comerciales."
+            },
+            {
+                name: "Barrio El Pinilla",
+                coords: [4.1480, -73.6150],
+                color: "#3b82f6",
+                content: "<b>El Pinilla (Residencial)</b><br>Estrato medio. Habla típica de Villavicencio con voseo cotidiano."
+            },
+            {
+                name: "Avenida Catama",
+                coords: [4.1550, -73.6050],
+                color: "#f97316",
+                content: "<b>Avenida Catama (Comercial)</b><br>Sector de talleres y comercio automotriz."
+            },
+            {
+                name: "Barrio Porfía",
+                coords: [4.0841, -73.6525],
+                color: "#9333ea",
+                content: "<b>Porfía (Marcado)</b><br>Periferia popular. Fenómenos de aspiración ('Lah jocho') constantes."
+            },
+            {
+                name: "La Esperanza",
+                coords: [4.1320, -73.6150],
+                color: "#3b82f6",
+                content: "<b>La Esperanza (Residencial)</b><br>Uso predominante del Usted."
+            }
+        ];
+
+        // Añadir marcadores
+        locations.forEach(function(loc) {
+            var marker = L.circleMarker(loc.coords, {
+                color: loc.color,
+                fillColor: loc.color,
+                fillOpacity: 0.7,
+                radius: 11
+            }).addTo(map);
+
+            marker.bindTooltip(loc.name, {
+                permanent: true,
+                direction: 'top',
+                className: 'marker-label',
+                offset: [0, -10]
+            });
+
+            marker.bindPopup(loc.content);
+        });
+    </script>
+</body>
+</html>
